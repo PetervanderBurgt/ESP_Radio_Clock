@@ -55,7 +55,7 @@ bool alarm_on[7] = { false };
 
 uint8_t LedBrightness = 3;
 uint8_t clockBrightness = 2;
-uint8_t soundVolume = 30;
+uint8_t soundVolume = 15;
 
 
 extern CustomTime alarm_times[7];
@@ -155,35 +155,9 @@ void RotaryEncoder::onClick() {
   switch (global_state) {
     case clock_config:
       config_state = static_cast<ConfigStates>((config_state + 1) % config_alarm_count);
-      if (instance) {
-        if (config_state == config_alarm_sound_volume) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_VOLUME, MAX_ENCODER_VALUE_VOLUME, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(soundVolume);
-          Dfplayer.playRandomAlarm();
-        } else if (config_state == config_alarm_clock_brightness) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_CLOCK_DISPLAY, MAX_ENCODER_VALUE_CLOCK_DISPLAY, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(clockBrightness);
-          Dfplayer.stopAlarm();
-        } else if (config_state == config_alarm_led_brightness) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_LEDS, MAX_ENCODER_VALUE_LEDS, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(LedBrightness);
-        } else if (config_state % 3 == 0) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_HOUR, MAX_ENCODER_VALUE_HOUR, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(0);
-        } else if (config_state % 3 == 1) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_MINUTE, MAX_ENCODER_VALUE_MINUTE, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(0);
-        } else if (config_state % 3 == 2) {
-          instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_OFF, MAX_ENCODER_VALUE_ON, LOOP_BACK_VALUE);
-          //Reset to 0
-          instance->aiRotaryEncoder.setEncoderValue(0);
-        }
-      }
+      Serial.print("New config State is: ");
+      Serial.println(config_state);
+      check_config_states();
       break;
     case clock_on:
       snoozeRequested = true;
@@ -200,6 +174,10 @@ void RotaryEncoder::onDoubleClick() {
   Serial.println("Button event: Double Click");
   switch (global_state) {
     case clock_config:
+      config_state = static_cast<ConfigStates>((config_state + 3) % config_alarm_count);
+      Serial.print("New config State is: ");
+      Serial.println(config_state);
+      check_config_states();
       break;
     case clock_on:
       break;
@@ -225,4 +203,37 @@ void RotaryEncoder::onLongPressStart() {
   }
   Serial.print("New Global State is: ");
   Serial.println(global_state);
+}
+
+void RotaryEncoder::check_config_states() {
+  if (instance) {
+    if (config_state == config_alarm_sound_volume) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_VOLUME, MAX_ENCODER_VALUE_VOLUME, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(soundVolume);
+      Dfplayer.playRandomAlarm();
+    } else if (config_state == config_alarm_clock_brightness) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_CLOCK_DISPLAY, MAX_ENCODER_VALUE_CLOCK_DISPLAY, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(clockBrightness);
+      Dfplayer.stopAlarm();
+    } else if (config_state == config_alarm_led_brightness) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_LEDS, MAX_ENCODER_VALUE_LEDS, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(LedBrightness);
+    } else if (config_state % 3 == 0) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_HOUR, MAX_ENCODER_VALUE_HOUR, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(0);
+      Dfplayer.stopAlarm();
+    } else if (config_state % 3 == 1) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_MINUTE, MAX_ENCODER_VALUE_MINUTE, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(0);
+    } else if (config_state % 3 == 2) {
+      instance->aiRotaryEncoder.setBoundaries(MIN_ENCODER_VALUE_OFF, MAX_ENCODER_VALUE_ON, LOOP_BACK_VALUE);
+      //Reset to 0
+      instance->aiRotaryEncoder.setEncoderValue(0);
+    }
+  }
 }

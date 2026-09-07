@@ -21,8 +21,8 @@ public:
   static void onLongPressStart();
 
 private:
-    static RotaryEncoder* instance;
-    
+  static RotaryEncoder* instance;
+
   AiEsp32RotaryEncoder aiRotaryEncoder;
   OneButton button;
 
@@ -33,6 +33,8 @@ private:
     DOUBLE_CLICK,
     LONG_PRESS
   };
+
+  static void check_config_states();
 
   static void buttonEvent(ButtonEvent event);
 
