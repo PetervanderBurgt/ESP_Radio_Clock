@@ -14,6 +14,9 @@ extern uint8_t LedBrightness;
 extern uint8_t clockBrightness;
 extern uint8_t soundVolume;
 
+extern CustomTime alarm_times[7];
+extern bool alarm_on[7];
+
 const uint8_t SEG_ON[] = {
   SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F,  // O
   SEG_E | SEG_C | SEG_G,                          // n
@@ -41,7 +44,7 @@ void TM1637Wrapper::set_time(uint8_t hour, uint8_t minutes, uint8_t seconds) {
   }
 }
 
-void TM1637Wrapper::loop(tm current_time, tm config_time) {
+void TM1637Wrapper::loop(tm current_time) {
   switch (global_state) {
     case clock_config:
       if (config_state == config_alarm_sound_volume) {
@@ -50,17 +53,23 @@ void TM1637Wrapper::loop(tm current_time, tm config_time) {
         display.showNumberDecEx(clockBrightness, 0b00000000, true);
       } else if (config_state == config_alarm_led_brightness) {
         display.showNumberDecEx(LedBrightness, 0b00000000, true);
-      } else if (config_state % 3 == 2) {
-        if (config_time.tm_sec == 0) {
-          // show off
-          display.setSegments(SEG_OFF);  // show "OFF"
-        } else {
-          //show on
-          display.setSegments(SEG_ON);  // show "ON"
-        }
-
       } else {
-        set_time(config_time.tm_hour, config_time.tm_min, 1);
+        int day_number = int(config_state / 3);
+
+        if (config_state % 3 == 2) {
+          if (alarm_on[day_number]) {
+            display.setSegments(SEG_ON);
+          } else {
+            display.setSegments(SEG_OFF);
+          }
+
+        } else {
+          int day_number = int(config_state / 3);
+          set_time(
+            alarm_times[day_number].hours,
+            alarm_times[day_number].minutes,
+            1);
+        }
       }
       break;
     case clock_on:
