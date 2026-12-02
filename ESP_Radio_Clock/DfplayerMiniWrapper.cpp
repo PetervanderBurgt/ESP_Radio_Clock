@@ -79,6 +79,9 @@ void DfPlayerMiniWrapper::setup() {
   Serial.print("volume ");
   Serial.println(volume);
   dfmp3.setVolume(soundVolume);
+  volume = dfmp3.getVolume();
+  Serial.print("New volume ");
+  Serial.println(volume);
 
   uint16_t count = dfmp3.getTotalTrackCount(DfMp3_PlaySource_Sd);
   Serial.print("files ");
