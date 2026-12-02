@@ -111,6 +111,7 @@ void checkSynchronization(uint8_t weekday_monday_first) {
 
       if (!near_alarm) {
         current_time = timeServer.get_updated_time();
+        secondTimer.start(true);
       }
     }
   }
