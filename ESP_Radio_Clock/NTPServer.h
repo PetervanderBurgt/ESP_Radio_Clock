@@ -6,6 +6,8 @@ class NtpServer {
 public:
     void setup();
     tm get_updated_time();
+    bool is_time_valid();
+
 private:
     tm get_time();
 };
